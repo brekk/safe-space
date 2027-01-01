@@ -1,26 +1,44 @@
 {
-  "buildHash": "0d764bde803622d3c1a52eff841e8bff",
+  "buildHash": "2e749a7a312633fe73ce38f6ca78c214",
   "jsApi": {
+    "apiAliases": {
+       "Checked": "{ git :: Boolean, hash :: { long :: String, short :: String }, uncommitted :: Boolean, unstaged :: Boolean }",
+       "SafeSpaceConfig": "{ branch :: String, ignoreSubmodules :: Boolean }"
+    },
     "apiInstances": [],
-    "apiAliases": {},
     "apiInterfaces": {},
     "apiNames": {
-      "getUncommitted": "String -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
-      "getUnstaged": "String -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
-      "check": "String -> Wish a { git :: Boolean, uncommitted :: Boolean, unstaged :: Boolean }"
+       "_processNameStatusPairs": "Wish { exitCode :: Integer, stderr :: String, stdout :: String } { exitCode :: Integer, stderr :: String, stdout :: String } -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
+       "check": "String -> Wish a { git :: Boolean, hash :: { long :: String, short :: String }, uncommitted :: Boolean, unstaged :: Boolean }",
+       "checkWithConfig": "{ branch :: String, ignoreSubmodules :: Boolean } -> String -> Wish String { git :: Boolean, hash :: { long :: String, short :: String }, uncommitted :: Boolean, unstaged :: Boolean }",
+       "commitHashFor": "String -> String -> Wish String String",
+       "getUncommitted": "String -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
+       "getUnstaged": "String -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
+       "hasUncommittedChanges": "Boolean -> String -> Wish String Boolean",
+       "hasUncommittedChangesForBranch": "Boolean -> String -> String -> Wish String Boolean",
+       "lastCommitHash": "String -> Wish String String"
     },
     "apiTypes": {}
   },
   "llvmApi": {
+    "apiAliases": {
+       "Checked": "{ git :: Boolean, hash :: { long :: String, short :: String }, uncommitted :: Boolean, unstaged :: Boolean }",
+       "SafeSpaceConfig": "{ branch :: String, ignoreSubmodules :: Boolean }"
+    },
     "apiInstances": [],
-    "apiAliases": {},
     "apiInterfaces": {},
     "apiNames": {
-      "getUncommitted": "String -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
-      "getUnstaged": "String -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
-      "check": "String -> Wish a { git :: Boolean, uncommitted :: Boolean, unstaged :: Boolean }"
+       "_processNameStatusPairs": "Wish { exitCode :: Integer, stderr :: String, stdout :: String } { exitCode :: Integer, stderr :: String, stdout :: String } -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
+       "check": "String -> Wish a { git :: Boolean, hash :: { long :: String, short :: String }, uncommitted :: Boolean, unstaged :: Boolean }",
+       "checkWithConfig": "{ branch :: String, ignoreSubmodules :: Boolean } -> String -> Wish String { git :: Boolean, hash :: { long :: String, short :: String }, uncommitted :: Boolean, unstaged :: Boolean }",
+       "commitHashFor": "String -> String -> Wish String String",
+       "getUncommitted": "String -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
+       "getUnstaged": "String -> Wish { exitCode :: Integer, stderr :: String, stdout :: String } (List #[String, String])",
+       "hasUncommittedChanges": "Boolean -> String -> Wish String Boolean",
+       "hasUncommittedChangesForBranch": "Boolean -> String -> String -> Wish String Boolean",
+       "lastCommitHash": "String -> Wish String String"
     },
     "apiTypes": {}
   },
-  "versionHash": "e5d18b4e2c1dc1975775ee385ab41c85"
+  "versionHash": "44b732a6709d52e07db0367d4938965c"
 }
