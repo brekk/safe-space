@@ -1,0 +1,47 @@
+import Json from "Json"
+// more of a pain than using Study, but I might wanna use this in study eventually
+import Test from "Test"
+import Wish from "Wish"
+
+import Pyrite from "pyrite"
+
+import Safe from "@/SafeSpace"
+
+asyncSieve = Pyrite.panhandleAsync("./golden")
+asyncGolden = Pyrite.testAsyncByPath(".")
+// so that pyrite can properly encode as strings
+derive Json { git, uncommitted, unstaged }
+asyncGolden(
+  asyncSieve(
+    "Safe.check",
+    () => pipe(
+      Safe.check,
+      // strip hash so that we don't have to update the tests on every commit
+      map(({ git, hash, uncommitted, unstaged }) => ({ git, uncommitted, unstaged })),
+      map(Json.encode),
+    )("."),
+  ),
+)
+processPairTest = pipe(
+  Safe._processNameStatusPairs,
+  Wish.mapRej(
+    pipe(
+      .stderr,
+      Test.Error,
+    ),
+  ),
+)
+Test.test(
+  "_processNameStatusPairs",
+  () => do {
+    raw = { stdout: "", stderr: "", exitCode: 0 }
+    processed <- processPairTest(Wish.good(raw))
+    _ <- Test.assertEquals(processed, [])
+    raw2 = { stdout: "M\tsrc/SafeSpace.mad\nM\tsrc/SafeSpace.spec.mad\n", stderr: "", exitCode: 0 }
+    processed2 <- processPairTest(Wish.good(raw2))
+    return Test.assertEquals(
+      processed2,
+      [#["src/SafeSpace.mad", "M"], #["src/SafeSpace.spec.mad", "M"]],
+    )
+  },
+)

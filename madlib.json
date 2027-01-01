@@ -4,5 +4,12 @@
   "main": "src/SafeSpace.mad",
   "importAliases": {
     ".": "src"
-  }
+  },
+  "dependencies": [
+    {
+      "description": "pyrite",
+      "url": "https://github.com/brekk/pyrite/archive/refs/tags/v6.0.1.zip",
+      "minVersion": "6.0.1"
+    }
+  ]
 }

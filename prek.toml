@@ -11,19 +11,19 @@ repo = "local"
 hooks = [
   {
     id ="madlib-format",
-    name="madlib format",
-    entry="bash -c 'for x in \"$@\"; do madlib format -i \"$x\" --fix; done' --",
+    name="madlib-format",
+    entry="topiary format",
     language="system",
     files = "\\.mad$"
   },
   {
     id ="madlib-readme",
-    name="madlib readme",
-    entry="pilcrow --input README.md --repo 'brekk/safe-space' --auto",
+    name="madlib-readme",
+    entry="pilcrow -i README.md --repo brekk/safe-space --auto",
     language="system",
     files = "README\\.md$|madlib\\.json$",
     verbose=true,
-    pass_filenames = false
+    pass_filenames=false
   },
   {
     id ="madlib-test",

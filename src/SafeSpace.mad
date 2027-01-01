@@ -1,14 +1,12 @@
-// based on https://www.spinics.net/lists/git/msg142043.html
-import Dict from "Dictionary"
 import Fn from "Function"
+import IO from "IO"
 import List from "List"
 import Process from "Process"
 import String from "String"
 import Tuple from "Tuple"
 import Wish from "Wish"
 
-
-
+// based on https://www.spinics.net/lists/git/msg142043.html
 isZeroExit = pipe(
   .exitCode,
   Fn.equals(0),
@@ -22,18 +20,25 @@ setWorkingDir = (cwd) => ({ ...Process.DEFAULT_COMMAND_OPTIONS, cwd })
 _git = Process.exec("git")
 // hell yeah ponyboy
 stayGolden = Wish.chainRej(Wish.good)
+alias CWD = String
 // do some async git stuff and coerce to async booleans based on exit codes
+gitgud :: List String -> CWD -> Wish String Boolean
 gitgud = (args, cwd) => pipe(
   setWorkingDir,
   _git(args),
   checkExitCodes,
   stayGolden,
 )(cwd)
+updateIndex :: CWD -> Wish String Boolean
 updateIndex = gitgud(["update-index", "-q", "--ignore-submodules", "--refresh"])
+hasUnstagedChanges :: CWD -> Wish String Boolean
 hasUnstagedChanges = gitgud(["diff-files", "--quiet", "--ignore-submodules", "--"])
-processNameStatusPairs = map(
+alias Streamed = Process.CommandResult
+_processNameStatusPairs :: Wish Streamed Streamed -> Wish Streamed (List #[String, String])
+export _processNameStatusPairs = map(
   pipe(
     .stdout,
+    IO.pTrace("STDOUT"),
     String.trim,
     String.lines,
     map(
@@ -56,30 +61,80 @@ processNameStatusPairs = map(
     ),
   ),
 )
+getUncommitted :: CWD -> Wish Streamed (List #[String, String])
 export getUncommitted = pipe(
   setWorkingDir,
   _git(["diff-index", "--ignore-submodules", "--name-status", "HEAD"]),
-  processNameStatusPairs,
+  _processNameStatusPairs,
 )
+getUnstaged :: CWD -> Wish Streamed (List #[String, String])
 export getUnstaged = pipe(
   setWorkingDir,
   _git(["diff-files", "--ignore-submodules", "--name-status"]),
-  processNameStatusPairs,
+  _processNameStatusPairs,
 )
-hasUncommittedChanges = gitgud([
-  "diff-index",
-  "--cached",
-  "--quiet",
-  "HEAD",
-  "--ignore-submodules",
-  "--",
-])
+commitHashFor :: String -> CWD -> Wish String String
+export commitHashFor = (branch, cwd) => pipe(
+  setWorkingDir,
+  _git(["rev-parse", branch]),
+  Wish.mapRej(.stderr),
+  map(
+    pipe(
+      .stdout,
+      String.trim,
+    ),
+  ),
+)(cwd)
+lastCommitHash :: CWD -> Wish String String
+export lastCommitHash = commitHashFor("HEAD")
+hasUncommittedChangesForBranch :: Boolean -> String -> CWD -> Wish String Boolean
+export hasUncommittedChangesForBranch = (ignoreSubmodules, branch, cwd) => pipe(
+  gitgud(
+    List.reject(
+      String.isEmpty,
+      [
+        "diff-index",
+        "--cached",
+        "--quiet",
+        branch,
+        // filtered by gitgud if empty
+        ignoreSubmodules ? "--ignore-submodules" : "",
+        // "--ignore-submodules",
+        "--",
+      ],
+    ),
+  ),
+)(cwd)
+hasUncommittedChanges :: Boolean -> CWD -> Wish String Boolean
+export hasUncommittedChanges = hasUncommittedChangesForBranch($, "HEAD")
+export alias SafeSpaceConfig = { branch :: String, ignoreSubmodules :: Boolean }
+export alias Checked = {
+  git :: Boolean,
+  hash :: { long :: String, short :: String },
+  uncommitted :: Boolean,
+  unstaged :: Boolean,
+}
+checkWithConfig :: SafeSpaceConfig -> CWD -> Wish String Checked
+export checkWithConfig = ({ ignoreSubmodules, branch }, cwd) => do {
+  git <- updateIndex(cwd)
+  unstaged <- hasUnstagedChanges(cwd)
+  uncommitted <- hasUncommittedChangesForBranch(ignoreSubmodules, branch, cwd)
+  hash <- commitHashFor(branch, cwd)
+  short = String.slice(0, 8, hash)
+
+  return of({ git, uncommitted, unstaged, hash: { short, long: hash } })
+}
+postCheck = Wish.chainRej(
+  (_) => Wish.good(
+    {
+      git: false,
+      uncommitted: false,
+      unstaged: false,
+      hash: { short: "", long: "" },
+    }
+  ),
+)
 export check = pipe(
-  (cwd) => do {
-    git <- updateIndex(cwd)
-    unstaged <- hasUnstagedChanges(cwd)
-    uncommitted <- hasUncommittedChanges(cwd)
-    return of({ git, uncommitted, unstaged })
-  },
-  Wish.chainRej((_) => Wish.good({ git: false, uncommitted: false, unstaged: false })),
+  checkWithConfig({ ignoreSubmodules: true, branch: "HEAD" }),
+  postCheck,
 )

@@ -5,8 +5,6 @@ import Wish from "Wish"
 
 import SafeSpace from "@/SafeSpace"
 
-
-
 printOutput = (k) => Wish.fulfill(
   pipe(
     IO.pTrace("bad path"),
